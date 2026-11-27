@@ -6,12 +6,18 @@ import type { Product, CartItem } from "@/types/product"
 
 interface CartStore {
   items: CartItem[]
-  addItem: (product: Product) => void
+  addItem: (product: Product, quantity?: number) => void
   removeItem: (productId: string) => void
   updateQuantity: (productId: string, quantity: number) => void
   clearCart: () => void
   total: number
 }
+
+const computeTotal = (items: CartItem[]) =>
+  items.reduce((sum, item) => sum + item.price * item.quantity, 0)
+
+const stockLimitFor = (product: Product) =>
+  typeof product.stock === "number" ? Math.max(0, product.stock) : Number.POSITIVE_INFINITY
 
 export const useCart = create<CartStore>()(
   persist(
@@ -19,42 +25,44 @@ export const useCart = create<CartStore>()(
       items: [],
       total: 0,
 
-      addItem: (product) => {
+      addItem: (product, quantity = 1) => {
         const items = get().items
         const existingItem = items.find((item) => item._id === product._id)
+        const stockLimit = stockLimitFor(product)
 
-        if (existingItem) {
-          set({
-            items: items.map((item) => (item._id === product._id ? { ...item, quantity: item.quantity + 1 } : item)),
-          })
-        } else {
-          set({ items: [...items, { ...product, quantity: 1 }] })
+        if (!existingItem) {
+          const nextQuantity = Math.min(quantity, stockLimit)
+          if (nextQuantity <= 0) return
+
+          const nextItems = [...items, { ...product, quantity: nextQuantity }]
+          set({ items: nextItems, total: computeTotal(nextItems) })
+          return
         }
 
-        // Calculate total
-        const newItems = get().items
-        const total = newItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
-        set({ total })
+        const nextQuantity = Math.min(existingItem.quantity + quantity, stockLimit)
+        if (nextQuantity <= existingItem.quantity) return
+
+        const nextItems = items.map((item) =>
+          item._id === product._id ? { ...item, quantity: nextQuantity } : item,
+        )
+        set({ items: nextItems, total: computeTotal(nextItems) })
       },
 
       removeItem: (productId) => {
-        set({ items: get().items.filter((item) => item._id !== productId) })
-
-        const newItems = get().items
-        const total = newItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
-        set({ total })
+        const nextItems = get().items.filter((item) => item._id !== productId)
+        set({ items: nextItems, total: computeTotal(nextItems) })
       },
 
       updateQuantity: (productId, quantity) => {
         if (quantity < 1) return
 
-        set({
-          items: get().items.map((item) => (item._id === productId ? { ...item, quantity } : item)),
+        const nextItems = get().items.map((item) => {
+          if (item._id !== productId) return item
+          const limit = stockLimitFor(item)
+          return { ...item, quantity: Math.min(quantity, limit) }
         })
 
-        const newItems = get().items
-        const total = newItems.reduce((sum, item) => sum + item.price * item.quantity, 0)
-        set({ total })
+        set({ items: nextItems, total: computeTotal(nextItems) })
       },
 
       clearCart: () => {

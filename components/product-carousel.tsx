@@ -3,6 +3,7 @@
 import type React from "react"
 import { useState, useRef, useEffect, useCallback } from "react"
 import Image from "next/image"
+import Link from "next/link"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -15,13 +16,14 @@ import { useIsMobile } from "@/hooks/use-mobile"
 interface ProductCarouselProps {
   images: string[]
   productName: string
+  href?: string
 }
 
 // ============================================================================
 // Component
 // ============================================================================
 
-export function ProductCarousel({ images, productName }: ProductCarouselProps) {
+export function ProductCarousel({ images, productName, href }: ProductCarouselProps) {
   // Estado del carrusel
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isHovering, setIsHovering] = useState(false)
@@ -164,6 +166,25 @@ export function ProductCarousel({ images, productName }: ProductCarouselProps) {
     cursor: isMobile ? (isDragging ? "grabbing" : "grab") : "default",
   }
 
+  const imageContent = (
+    <div
+      className="relative h-full w-full transition-transform duration-200"
+      style={{
+        transform: isDragging ? `translateX(${dragOffset}px)` : "translateX(0)",
+      }}
+    >
+      <Image
+        src={images[currentIndex] || `/placeholder.svg?height=400&width=400&query=${encodeURIComponent(productName)}`}
+        alt={`${productName} - Imagen ${currentIndex + 1}`}
+        fill
+        className={`object-cover transition-transform duration-300 ${
+          isHovering && !isDragging ? "scale-105" : ""
+        }`}
+        draggable={false}
+      />
+    </div>
+  )
+
   return (
     <div
       ref={containerRef}
@@ -176,22 +197,13 @@ export function ProductCarousel({ images, productName }: ProductCarouselProps) {
       onTouchEnd={handleDragEnd}
     >
       {/* Imagen actual con efecto de drag */}
-      <div
-        className="relative w-full h-full transition-transform duration-200"
-        style={{
-          transform: isDragging ? `translateX(${dragOffset}px)` : "translateX(0)",
-        }}
-      >
-        <Image
-          src={images[currentIndex] || `/placeholder.svg?height=400&width=400&query=${encodeURIComponent(productName)}`}
-          alt={`${productName} - Imagen ${currentIndex + 1}`}
-          fill
-          className={`object-cover transition-transform duration-300 ${
-            isHovering && !isDragging ? "scale-105" : ""
-          }`}
-          draggable={false}
-        />
-      </div>
+      {href ? (
+        <Link href={href} className="block h-full w-full" aria-label={`Ver ${productName}`}>
+          {imageContent}
+        </Link>
+      ) : (
+        imageContent
+      )}
 
       {/* Controles de navegación (solo si hay múltiples imágenes) */}
       {images.length > 1 && (
@@ -200,6 +212,7 @@ export function ProductCarousel({ images, productName }: ProductCarouselProps) {
           <Button
             variant="secondary"
             size="icon"
+            aria-label="Imagen anterior"
             className="absolute left-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity h-8 w-8 hidden sm:flex"
             onClick={goToPrevious}
           >
@@ -209,6 +222,7 @@ export function ProductCarousel({ images, productName }: ProductCarouselProps) {
           <Button
             variant="secondary"
             size="icon"
+            aria-label="Imagen siguiente"
             className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity h-8 w-8 hidden sm:flex"
             onClick={goToNext}
           >

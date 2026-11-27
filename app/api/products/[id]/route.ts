@@ -1,53 +1,37 @@
 import { NextResponse } from "next/server"
+import { ObjectId } from "mongodb"
 import { getDatabase } from "@/lib/mongodb"
 
 export const dynamic = "force-dynamic"
 
-export async function GET() {
-  try {
-    console.log("[v0] Fetching products from MongoDB...")
-    const db = await getDatabase()
-    const products = await db.collection("products").find({}).toArray()
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const { id } = await params
 
-    console.log("[v0] Products fetched:", products.length)
-
-    const serializedProducts = products.map((p) => ({
-      ...p,
-      _id: p._id.toString(),
-    }))
-
-    return NextResponse.json(serializedProducts)
-  } catch (error) {
-    console.error("[v0] Error fetching products:", error)
-    return NextResponse.json(
-      { error: "Error al cargar productos", details: error instanceof Error ? error.message : "Unknown error" },
-      { status: 500 },
-    )
+  if (!ObjectId.isValid(id)) {
+    return NextResponse.json({ error: "Producto no encontrado" }, { status: 404 })
   }
-}
 
-export async function POST(request: Request) {
   try {
-    const body = await request.json()
     const db = await getDatabase()
+    const product = await db.collection("products").findOne({ _id: new ObjectId(id) })
 
-    const product = {
-      ...body,
-      createdAt: new Date(),
-      updatedAt: new Date(),
+    if (!product) {
+      return NextResponse.json({ error: "Producto no encontrado" }, { status: 404 })
     }
 
-    const result = await db.collection("products").insertOne(product)
-
-    return NextResponse.json({
-      success: true,
-      productId: result.insertedId,
-    })
-  } catch (error) {
-    console.error("[v0] Error creating product:", error)
     return NextResponse.json(
-      { error: "Error al crear producto", details: error instanceof Error ? error.message : "Unknown error" },
-      { status: 500 },
+      { ...product, _id: product._id.toString() },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=60, stale-while-revalidate=120",
+        },
+      },
     )
+  } catch (error) {
+    console.error("[API] Error fetching product:", error)
+    return NextResponse.json({ error: "Error al cargar el producto" }, { status: 500 })
   }
 }

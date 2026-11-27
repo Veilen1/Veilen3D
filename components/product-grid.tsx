@@ -22,8 +22,8 @@ export function ProductGrid({ initialProducts = [] }: ProductGridProps) { // Val
     return (
       <section id="productos" className="w-full py-12 md:py-16">
         <div className="container mx-auto px-4 text-center py-12">
-          <p className="text-xl text-muted-foreground">No hay productos disponibles</p>
-          <p className="text-sm text-muted-foreground mt-2">Verifica tu conexión a MongoDB</p>
+          <p className="text-xl text-muted-foreground">No hay productos disponibles por ahora</p>
+          <p className="text-sm text-muted-foreground mt-2">Volvé a intentarlo en unos minutos.</p>
         </div>
       </section>
     )

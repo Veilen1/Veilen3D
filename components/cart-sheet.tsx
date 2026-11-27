@@ -70,15 +70,17 @@ export function CartSheet({ children }: CartSheetProps) {
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label="Quitar una unidad"
                           className="h-7 w-7"
                           onClick={() => updateQuantity(item._id, Math.max(1, item.quantity - 1))}
                         >
                           <Minus className="h-3 w-3" />
                         </Button>
-                        <span className="text-sm w-8 text-center">{item.quantity}</span>
+                        <span className="text-sm w-8 text-center" aria-live="polite">{item.quantity}</span>
                         <Button
                           variant="ghost"
                           size="icon"
+                          aria-label="Agregar una unidad"
                           className="h-7 w-7"
                           onClick={() => updateQuantity(item._id, item.quantity + 1)}
                         >
@@ -89,6 +91,7 @@ export function CartSheet({ children }: CartSheetProps) {
                       <Button
                         variant="ghost"
                         size="icon"
+                        aria-label={`Quitar ${item.name} del carrito`}
                         className="h-7 w-7 ml-auto text-destructive hover:text-destructive"
                         onClick={() => removeItem(item._id)}
                       >

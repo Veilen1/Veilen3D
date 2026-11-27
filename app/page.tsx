@@ -22,8 +22,6 @@ async function getProducts(): Promise<Product[]> {
       .sort({ featured: -1, createdAt: -1 }) // Destacados primero, luego recientes
       .limit(50) // Limitar para mejor performance
       .toArray()
-    
-    console.log(`✅ Productos obtenidos: ${products.length}`)
 
     return products.map((p) => ({
       ...p,
