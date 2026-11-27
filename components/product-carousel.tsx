@@ -28,7 +28,7 @@ export function ProductCarousel({ images, productName, href }: ProductCarouselPr
   const [currentIndex, setCurrentIndex] = useState(0)
   const [isHovering, setIsHovering] = useState(false)
   
-  // Estado del drag (solo móvil)
+  // Estado del drag (solo mÃ³vil)
   const [isDragging, setIsDragging] = useState(false)
   const [startX, setStartX] = useState(0)
   const [dragOffset, setDragOffset] = useState(0)
@@ -52,12 +52,12 @@ export function ProductCarousel({ images, productName, href }: ProductCarouselPr
   }, [])
 
   // --------------------------------------------------------------------------
-  // Auto-rotación en hover (después de 1 segundo, cambia cada 2 segundos)
+  // Auto-rotaciÃ³n en hover (despuÃ©s de 1 segundo, cambia cada 2 segundos)
   // --------------------------------------------------------------------------
   useEffect(() => {
     if (!isHovering || images.length <= 1) return
 
-    // Iniciar auto-rotación después de 1 segundo de hover
+    // Iniciar auto-rotaciÃ³n despuÃ©s de 1 segundo de hover
     hoverTimeoutRef.current = setTimeout(() => {
       autoRotateRef.current = setInterval(() => {
         setCurrentIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1))
@@ -71,7 +71,7 @@ export function ProductCarousel({ images, productName, href }: ProductCarouselPr
   }, [isHovering, images.length])
 
   // --------------------------------------------------------------------------
-  // Navegación
+  // NavegaciÃ³n
   // --------------------------------------------------------------------------
   const goToPrevious = useCallback(
     (e?: React.MouseEvent | React.TouchEvent) => {
@@ -95,7 +95,7 @@ export function ProductCarousel({ images, productName, href }: ProductCarouselPr
   }
 
   // --------------------------------------------------------------------------
-  // Touch/Drag handlers (solo móvil)
+  // Touch/Drag handlers (solo mÃ³vil)
   // --------------------------------------------------------------------------
   const handleDragStart = (clientX: number) => {
     if (!isMobile) return
@@ -113,7 +113,7 @@ export function ProductCarousel({ images, productName, href }: ProductCarouselPr
     if (!isDragging) return
     setIsDragging(false)
 
-    const threshold = 50 // Mínimo de píxeles para cambiar de imagen
+    const threshold = 50 // MÃ­nimo de pÃ­xeles para cambiar de imagen
     if (dragOffset > threshold) {
       goToPrevious()
     } else if (dragOffset < -threshold) {
@@ -139,7 +139,7 @@ export function ProductCarousel({ images, productName, href }: ProductCarouselPr
   }
 
   // --------------------------------------------------------------------------
-  // Render: Sin imágenes
+  // Render: Sin imÃ¡genes
   // --------------------------------------------------------------------------
   if (!images || images.length === 0) {
     return (
@@ -148,6 +148,7 @@ export function ProductCarousel({ images, productName, href }: ProductCarouselPr
           src={`/placeholder.svg?height=400&width=400&query=${encodeURIComponent(productName)}`}
           alt={productName}
           fill
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
           className="object-cover"
         />
       </div>
@@ -155,7 +156,7 @@ export function ProductCarousel({ images, productName, href }: ProductCarouselPr
   }
 
   // --------------------------------------------------------------------------
-  // Render: Con imágenes
+  // Render: Con imÃ¡genes
   // --------------------------------------------------------------------------
   const containerClasses = [
     "relative aspect-square overflow-hidden bg-muted group",
@@ -177,6 +178,7 @@ export function ProductCarousel({ images, productName, href }: ProductCarouselPr
         src={images[currentIndex] || `/placeholder.svg?height=400&width=400&query=${encodeURIComponent(productName)}`}
         alt={`${productName} - Imagen ${currentIndex + 1}`}
         fill
+        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
         className={`object-cover transition-transform duration-300 ${
           isHovering && !isDragging ? "scale-105" : ""
         }`}
@@ -205,10 +207,10 @@ export function ProductCarousel({ images, productName, href }: ProductCarouselPr
         imageContent
       )}
 
-      {/* Controles de navegación (solo si hay múltiples imágenes) */}
+      {/* Controles de navegaciÃ³n (solo si hay mÃºltiples imÃ¡genes) */}
       {images.length > 1 && (
         <>
-          {/* Flechas de navegación (solo desktop) */}
+          {/* Flechas de navegaciÃ³n (solo desktop) */}
           <Button
             variant="secondary"
             size="icon"
@@ -229,7 +231,7 @@ export function ProductCarousel({ images, productName, href }: ProductCarouselPr
             <ChevronRight className="h-4 w-4" />
           </Button>
 
-          {/* Indicadores de página */}
+          {/* Indicadores de pÃ¡gina */}
           <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1.5">
             {images.map((_, index) => (
               <button
@@ -245,10 +247,10 @@ export function ProductCarousel({ images, productName, href }: ProductCarouselPr
             ))}
           </div>
 
-          {/* Indicador de swipe (solo móvil) */}
+          {/* Indicador de swipe (solo mÃ³vil) */}
           <div className="absolute bottom-8 left-1/2 -translate-x-1/2 sm:hidden">
             <span className="text-xs text-white/70 bg-black/30 px-2 py-1 rounded-full">
-              Desliza ← →
+              Desliza â† â†’
             </span>
           </div>
         </>

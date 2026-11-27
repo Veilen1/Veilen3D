@@ -77,7 +77,7 @@ export function ProductCard({ product }: ProductCardProps) {
           className="w-full bg-primary hover:bg-primary/90 text-xs sm:text-sm h-8 sm:h-10"
         >
           <ShoppingCart className="mr-1.5 sm:mr-2 h-3.5 w-3.5 sm:h-4 sm:w-4" />
-          {isOutOfStock ? "Sin stock" : <><span className="hidden xs:inline">Agregar al</span> Carrito</>}
+          {isOutOfStock ? "Sin stock" : "Agregar al carrito"}
         </Button>
       </CardFooter>
     </Card>

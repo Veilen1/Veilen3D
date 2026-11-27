@@ -3,13 +3,19 @@ import Link from "next/link"
 import { notFound } from "next/navigation"
 import { cache } from "react"
 import { ObjectId } from "mongodb"
-import { ChevronRight, Clock, MessageCircle, ShieldCheck, Truck } from "lucide-react"
+import { ChevronRight, Clock, CreditCard, ShieldCheck, Truck } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { ProductCard } from "@/components/product-card"
-import { ProductCarousel } from "@/components/product-carousel"
+import { ProductGallery } from "@/components/product-gallery"
 import { AddToCart } from "@/components/add-to-cart"
 import { Badge } from "@/components/ui/badge"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 import { getDatabase } from "@/lib/mongodb"
 import { getCategoryLabel } from "@/lib/categories"
 import type { Product } from "@/types/product"
@@ -79,6 +85,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       images: image ? [{ url: image, alt: product.name }] : undefined,
     },
+    twitter: {
+      card: "summary_large_image",
+      title: product.name,
+      description,
+      images: image ? [image] : undefined,
+    },
   }
 }
 
@@ -98,27 +110,59 @@ export default async function ProductPage({ params }: PageProps) {
 
   const inStock = product.stock > 0
   const categoryLabel = getCategoryLabel(product.category)
+  const discountPercent =
+    product.compareAtPrice && product.compareAtPrice > product.price
+      ? Math.round((1 - product.price / product.compareAtPrice) * 100)
+      : 0
+  const shortCode = product._id.slice(-6).toUpperCase()
 
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    description: product.description,
-    image: images,
-    sku: product._id,
-    category: categoryLabel,
-    brand: {
-      "@type": "Brand",
-      name: "Veilen 3D",
-    },
-    offers: {
-      "@type": "Offer",
-      url: `${siteUrl}/producto/${product._id}`,
-      priceCurrency: "ARS",
-      price: product.price,
-      availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      itemCondition: "https://schema.org/NewCondition",
-    },
+    "@graph": [
+      {
+        "@type": "Product",
+        name: product.name,
+        description: product.description,
+        image: images,
+        sku: shortCode,
+        category: categoryLabel,
+        brand: {
+          "@type": "Brand",
+          name: "Veilen 3D",
+        },
+        offers: {
+          "@type": "Offer",
+          url: `${siteUrl}/producto/${product._id}`,
+          priceCurrency: "ARS",
+          price: product.price,
+          availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          itemCondition: "https://schema.org/NewCondition",
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Inicio",
+            item: siteUrl,
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: categoryLabel,
+            item: `${siteUrl}/#productos`,
+          },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: product.name,
+            item: `${siteUrl}/producto/${product._id}`,
+          },
+        ],
+      },
+    ],
   }
 
   return (
@@ -144,13 +188,15 @@ export default async function ProductPage({ params }: PageProps) {
           </nav>
 
           <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-            <div className="overflow-hidden rounded-xl border border-border bg-muted">
-              <ProductCarousel images={images} productName={product.name} />
-            </div>
+            <ProductGallery images={images} productName={product.name} />
 
             <div className="flex flex-col">
-              <div>
+              <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="secondary">{categoryLabel}</Badge>
+                {discountPercent > 0 && (
+                  <Badge className="bg-accent text-accent-foreground">-{discountPercent}%</Badge>
+                )}
+                {!inStock && <Badge variant="destructive">Sin stock</Badge>}
               </div>
 
               <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">{product.name}</h1>
@@ -170,6 +216,10 @@ export default async function ProductPage({ params }: PageProps) {
                 {product.description}
               </p>
 
+              <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                Código {shortCode}
+              </p>
+
               <div className="mt-6">
                 <AddToCart product={product} />
               </div>
@@ -184,16 +234,52 @@ export default async function ProductPage({ params }: PageProps) {
                   Impreso a pedido
                 </li>
                 <li className="flex items-center gap-2">
-                  <ShieldCheck className="h-4 w-4 text-accent" aria-hidden="true" />
-                  Consultas y garantía por WhatsApp
+                  <CreditCard className="h-4 w-4 text-accent" aria-hidden="true" />
+                  Pago coordinado por WhatsApp
                 </li>
                 <li className="flex items-center gap-2">
-                  <MessageCircle className="h-4 w-4 text-accent" aria-hidden="true" />
-                  Atención personalizada
+                  <ShieldCheck className="h-4 w-4 text-accent" aria-hidden="true" />
+                  Consultas y garantía por WhatsApp
                 </li>
               </ul>
             </div>
           </div>
+
+          <section className="mt-14 border-t border-border pt-8" aria-labelledby="faq-heading">
+            <h2 id="faq-heading" className="text-xl font-bold sm:text-2xl">
+              Preguntas frecuentes
+            </h2>
+            <Accordion type="single" collapsible className="mt-4 max-w-3xl">
+              <AccordionItem value="pedido">
+                <AccordionTrigger>¿Cómo hago el pedido?</AccordionTrigger>
+                <AccordionContent>
+                  Agregá el producto al carrito y coordinamos el pago y el envío por WhatsApp.
+                  También podés consultarnos directo desde esta página.
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="envios">
+                <AccordionTrigger>¿Hacen envíos?</AccordionTrigger>
+                <AccordionContent>
+                  Sí, a todo el país. El costo y el medio de envío se coordinan por WhatsApp según
+                  tu ubicación.
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="personalizado">
+                <AccordionTrigger>¿Puedo pedir otro color o modelo?</AccordionTrigger>
+                <AccordionContent>
+                  Sí. Escribinos por WhatsApp con lo que necesitás y te confirmamos disponibilidad,
+                  tiempos y precio.
+                </AccordionContent>
+              </AccordionItem>
+              <AccordionItem value="tiempos">
+                <AccordionTrigger>¿Cuánto tarda?</AccordionTrigger>
+                <AccordionContent>
+                  Cada pieza se imprime a pedido. El tiempo se confirma al coordinar el pedido,
+                  según el modelo y la cantidad.
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
+          </section>
 
           {relatedProducts.length > 0 && (
             <section className="mt-14 border-t border-border pt-8" aria-labelledby="related-heading">
