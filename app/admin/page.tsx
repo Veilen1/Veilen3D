@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/hooks/use-auth"
+import { parseImageUrls } from "@/lib/images"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -121,14 +122,7 @@ export default function AdminPage() {
     }
   }, [user, authLoading, router, toast])
 
-  useEffect(() => {
-    if (user?.isAdmin) {
-      fetchUsers()
-      fetchProducts()
-    }
-  }, [user])
-
-  const fetchUsers = async () => {
+  async function fetchUsers() {
     try {
       const res = await fetch("/api/admin/users")
       if (res.ok) {
@@ -142,7 +136,7 @@ export default function AdminPage() {
     }
   }
 
-  const fetchProducts = async () => {
+  async function fetchProducts() {
     try {
       const res = await fetch("/api/admin/products")
       if (res.ok) {
@@ -155,6 +149,16 @@ export default function AdminPage() {
       setIsLoadingProducts(false)
     }
   }
+
+  useEffect(() => {
+    if (user?.isAdmin) {
+      // Carga inicial del panel: los setState ocurren después de los fetch.
+      /* eslint-disable react-hooks/set-state-in-effect */
+      fetchUsers()
+      fetchProducts()
+      /* eslint-enable react-hooks/set-state-in-effect */
+    }
+  }, [user])
 
   // ===== USUARIOS =====
   const toggleAdmin = async (userId: string, currentStatus: boolean) => {
@@ -273,7 +277,7 @@ export default function AdminPage() {
       price: parseFloat(productForm.price),
       compareAtPrice: productForm.compareAtPrice ? parseFloat(productForm.compareAtPrice) : undefined,
       category: productForm.category,
-      images: productForm.images.split(",").map((s) => s.trim()).filter(Boolean),
+      images: parseImageUrls(productForm.images),
       stock: parseInt(productForm.stock) || 0,
       featured: productForm.featured,
     }
@@ -330,7 +334,7 @@ export default function AdminPage() {
         const data = await res.json()
 
         if (res.ok) {
-          const existing = productForm.images ? productForm.images.split(",").map((s) => s.trim()).filter(Boolean) : []
+          const existing = productForm.images ? parseImageUrls(productForm.images) : []
           const newImgs = [...existing, ...data.urls]
           setProductForm({ ...productForm, images: newImgs.join(", ") })
           toast({ title: "Imágenes subidas" })
@@ -660,11 +664,13 @@ export default function AdminPage() {
                           id="prod-images"
                           value={productForm.images}
                           onChange={(e) => setProductForm({ ...productForm, images: e.target.value })}
-                          placeholder="https://ejemplo.com/imagen1.jpg, https://ejemplo.com/imagen2.jpg"
+                          placeholder="Una URL por línea o separadas por coma"
                         />
                         {productForm.images && (
                           <div className="flex gap-2 mt-2 overflow-x-auto">
-                            {productForm.images.split(",").map((s) => s.trim()).filter(Boolean).map((url, i) => (
+                            {parseImageUrls(productForm.images).map((url, i) => (
+                              // Preview de URLs arbitrarias del admin: next/image fallaría con hosts no configurados.
+                              // eslint-disable-next-line @next/next/no-img-element
                               <img key={i} src={url} alt={`imagen-${i}`} className="h-16 w-16 object-cover rounded" />
                             ))}
                           </div>

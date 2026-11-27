@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/accordion"
 import { getDatabase } from "@/lib/mongodb"
 import { getCategoryLabel } from "@/lib/categories"
+import { isValidImageUrl } from "@/lib/images"
 import type { Product } from "@/types/product"
 
 export const revalidate = 60
@@ -70,7 +71,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return { title: "Producto no encontrado" }
   }
 
-  const image = product.images?.[0] || product.image
+  const image = [...(product.images ?? []), product.image].find(isValidImageUrl)
   const description = product.description.replace(/\s+/g, " ").trim().slice(0, 155)
 
   return {
@@ -108,6 +109,7 @@ export default async function ProductPage({ params }: PageProps) {
         ? [product.image]
         : []
 
+  const validImages = images.filter(isValidImageUrl)
   const inStock = product.stock > 0
   const categoryLabel = getCategoryLabel(product.category)
   const discountPercent =
@@ -123,7 +125,7 @@ export default async function ProductPage({ params }: PageProps) {
         "@type": "Product",
         name: product.name,
         description: product.description,
-        image: images,
+        image: validImages,
         sku: shortCode,
         category: categoryLabel,
         brand: {
@@ -188,7 +190,7 @@ export default async function ProductPage({ params }: PageProps) {
           </nav>
 
           <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-            <ProductGallery images={images} productName={product.name} />
+            <ProductGallery images={validImages} productName={product.name} />
 
             <div className="flex flex-col">
               <div className="flex flex-wrap items-center gap-2">

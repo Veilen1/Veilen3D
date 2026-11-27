@@ -10,6 +10,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Componentes generados por shadcn que hoy no se usan.
+    "components/ui/use-mobile.tsx",
+    "components/ui/carousel.tsx",
+    "components/ui/sidebar.tsx",
   ]),
 ]);
 

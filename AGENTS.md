@@ -24,11 +24,9 @@ tarjeta. El dueño es Valentín García Devrient (La Plata, Argentina).
 npm run dev     # desarrollo
 npm run build   # build de producción (debe pasar antes de cualquier PR)
 npm start       # servir el build
-npm run lint    # OJO: hoy está roto, eslint no está instalado
+npm run lint    # ESLint (flat config)
+npm test        # Vitest
 ```
-
-No hay tests automatizados todavía. Si agregás lógica de negocio (stock, precios, cupones),
-sumá tests y el script `npm test`.
 
 ## Arquitectura
 
@@ -55,11 +53,13 @@ sumá tests y el script `npm test`.
 
 Antes de dar una tarea por terminada:
 
-1. `npm run build` pasa.
-2. No se agregaron `console.log` en producción.
-3. Las rutas nuevas tienen `metadata` (title/description) y, si son productos, JSON-LD.
-4. Se probó el flujo en mobile (390px) y desktop.
-5. No se rompió el carrito (agregar, cambiar cantidad, quitar, persistencia).
+1. `npm run lint` pasa sin errores.
+2. `npm test` pasa.
+3. `npm run build` pasa.
+4. No se agregaron `console.log` en producción.
+5. Las rutas nuevas tienen `metadata` (title/description) y, si son productos, JSON-LD.
+6. Se probó el flujo en mobile (390px) y desktop.
+7. No se rompió el carrito (agregar, cambiar cantidad, quitar, persistencia).
 
 ## Reglas de ecommerce
 
@@ -99,13 +99,10 @@ Origen: ECC (`https://github.com/affaan-m/ECC`, MIT, commit `4adeee6`). Ver `.ec
 
 ## Deuda técnica conocida
 
-- No hay ficha de producto (se está agregando).
-- No hay tests ni `npm test`.
-- `npm run lint` no funciona: falta `eslint` y configuración.
-- `typescript.ignoreBuildErrors: true`.
-- `images.remotePatterns` acepta cualquier host.
-- Sin `not-found` personalizado para productos.
-- El sitemap no incluía productos (se está corrigiendo).
+- El upload de imágenes escribe en `public/uploads` (no persiste en Vercel) y no valida tipo ni tamaño.
+- No hay checkout con tarjeta: el pedido se cierra por WhatsApp (decisión de negocio).
+- No hay páginas de categoría ni búsqueda.
+- Puede haber datos viejos de productos con URLs de imágenes mal cargadas (el admin ya no las parte por comas).
 
 ## No hacer
 

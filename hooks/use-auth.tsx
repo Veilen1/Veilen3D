@@ -43,7 +43,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    refreshUser()
+    // El estado se actualiza después del fetch; la regla no puede ver el límite async.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void refreshUser()
   }, [refreshUser])
 
   const login = async (email: string, password: string) => {

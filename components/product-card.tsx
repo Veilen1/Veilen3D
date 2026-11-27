@@ -10,6 +10,7 @@ import type { Product } from "@/types/product"
 import { useToast } from "@/hooks/use-toast"
 import { ProductCarousel } from "@/components/product-carousel"
 import { getCategoryLabel } from "@/lib/categories"
+import { isValidImageUrl } from "@/lib/images"
 
 interface ProductCardProps {
   product: Product
@@ -33,8 +34,9 @@ export function ProductCard({ product }: ProductCardProps) {
     })
   }
 
-  const productImages =
+  const productImages = (
     product.images && product.images.length > 0 ? product.images : product.image ? [product.image] : []
+  ).filter(isValidImageUrl)
 
   return (
     <Card className="overflow-hidden group hover:shadow-lg transition-shadow flex flex-col h-full">

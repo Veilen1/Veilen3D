@@ -3,6 +3,7 @@
 import { create } from "zustand"
 import { persist } from "zustand/middleware"
 import type { Product, CartItem } from "@/types/product"
+import { computeTotal, nextQuantity, stockLimitFor } from "@/lib/cart"
 
 interface CartStore {
   items: CartItem[]
@@ -12,12 +13,6 @@ interface CartStore {
   clearCart: () => void
   total: number
 }
-
-const computeTotal = (items: CartItem[]) =>
-  items.reduce((sum, item) => sum + item.price * item.quantity, 0)
-
-const stockLimitFor = (product: Product) =>
-  typeof product.stock === "number" ? Math.max(0, product.stock) : Number.POSITIVE_INFINITY
 
 export const useCart = create<CartStore>()(
   persist(
@@ -31,19 +26,19 @@ export const useCart = create<CartStore>()(
         const stockLimit = stockLimitFor(product)
 
         if (!existingItem) {
-          const nextQuantity = Math.min(quantity, stockLimit)
-          if (nextQuantity <= 0) return
+          const quantityToAdd = nextQuantity(0, quantity, stockLimit)
+          if (quantityToAdd <= 0) return
 
-          const nextItems = [...items, { ...product, quantity: nextQuantity }]
+          const nextItems = [...items, { ...product, quantity: quantityToAdd }]
           set({ items: nextItems, total: computeTotal(nextItems) })
           return
         }
 
-        const nextQuantity = Math.min(existingItem.quantity + quantity, stockLimit)
-        if (nextQuantity <= existingItem.quantity) return
+        const updatedQuantity = nextQuantity(existingItem.quantity, quantity, stockLimit)
+        if (updatedQuantity <= existingItem.quantity) return
 
         const nextItems = items.map((item) =>
-          item._id === product._id ? { ...item, quantity: nextQuantity } : item,
+          item._id === product._id ? { ...item, quantity: updatedQuantity } : item,
         )
         set({ items: nextItems, total: computeTotal(nextItems) })
       },
